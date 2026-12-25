@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  # Decides what the rest runs. See crates/xtask/src/affected.rs.
+  plan:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    outputs:
+      crates: ${{ steps.plan.outputs.crates }}
+      bench: ${{ steps.plan.outputs.bench }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - id: plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # A manual run, or the first push of a branch, has nothing to compare with.
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            plan=$(cargo xtask affected --json --base "$BASE")
+          else
+            plan=$(cargo xtask affected --json --all)
+          fi
+          echo "$plan"
+          echo "crates=$(jq -c .crates <<<"$plan")" >> "$GITHUB_OUTPUT"
+          echo "bench=$(jq .bench <<<"$plan")" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: plan
+    if: needs.plan.outputs.crates != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: ${{ fromJson(needs.plan.outputs.crates) }}
+    name: test ${{ matrix.crate }}
+    # The window is for the Mac; everything else ends up in a Linux container.
+    runs-on: ${{ matrix.crate == 'hul-viewer' && 'macos-latest' || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.crate }}
+      - run: cargo clippy --locked --all-targets -p ${{ matrix.crate }} -- -D warnings
+      - run: cargo test --locked -p ${{ matrix.crate }}
+
+  bench:
+    needs: plan
+    if: needs.plan.outputs.bench == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker/bench.sh test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard
+          path: out/dashboard.png
+
+  # The one check to require: green when everything that had to run passed.
+  ci:
+    needs: [plan, test, bench]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo '${{ toJson(needs) }}'
+          ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}

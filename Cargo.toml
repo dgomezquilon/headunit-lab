@@ -1,0 +1,45 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# Plain `cargo build` / `cargo test` skip the window toolkit; ask for it with `-p hul-viewer`.
+default-members = [
+    "crates/wire", "crates/gl-proto", "crates/gl-codegen", "crates/gl-shim", "crates/gl-host",
+    "crates/display-proto", "crates/display-hub", "crates/display-client", "crates/platform",
+    "crates/firmware", "crates/cli", "crates/xtask",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dgomezquilon/headunit-lab"
+publish = false
+
+[workspace.dependencies]
+hul-wire = { path = "crates/wire" }
+hul-gl-proto = { path = "crates/gl-proto" }
+hul-display-proto = { path = "crates/display-proto" }
+hul-display-hub = { path = "crates/display-hub" }
+hul-display-client = { path = "crates/display-client" }
+hul-platform = { path = "crates/platform" }
+hul-firmware = { path = "crates/firmware" }
+lexopt = "0.3"
+libloading = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+missing_safety_doc = "allow"
+
+# Fast edit-test loop: enough debug info for backtraces, nothing more.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+strip = "debuginfo"

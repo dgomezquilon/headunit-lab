@@ -1,0 +1,21 @@
+[package]
+name = "hul-cli"
+description = "The hul command"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "hul"
+path = "src/main.rs"
+
+[dependencies]
+hul-firmware.workspace = true
+hul-platform.workspace = true
+lexopt.workspace = true

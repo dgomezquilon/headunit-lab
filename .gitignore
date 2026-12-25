@@ -1,0 +1,7 @@
+/target
+/firmware
+*.7z
+*.img
+*.dat
+/out
+.DS_Store

@@ -1,0 +1,16 @@
+[package]
+name = "hul-display-hub"
+description = "Fans frames out to viewers and input events back to the head unit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+hul-wire.workspace = true
+hul-display-proto.workspace = true

@@ -1,0 +1,12 @@
+[package]
+name = "hul-gl-proto"
+description = "OpenGL ES forwarding protocol: opcodes and argument sizes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

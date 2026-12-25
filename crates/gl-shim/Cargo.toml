@@ -1,0 +1,20 @@
+[package]
+name = "hul-gl-shim"
+description = "Drop-in EGL/GLES library that forwards every call to hul-gl-host"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "hul_gl_shim"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+hul-wire.workspace = true
+hul-gl-proto.workspace = true

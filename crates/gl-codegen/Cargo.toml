@@ -1,0 +1,13 @@
+[package]
+name = "hul-gl-codegen"
+description = "Generates the OpenGL ES forwarding code from spec/gles32.spec"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+

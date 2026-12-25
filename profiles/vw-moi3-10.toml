@@ -1,0 +1,28 @@
+id = "vw-moi3-10"
+name = "Volkswagen MIB3 (LG \"MOI3\"), 10 inch, Europe"
+vendor = "LG"
+status = "untested"
+
+[train]
+prefix = "MOI3_EU_VW"
+suffix = "L"
+versions = [1600, 1999]
+
+[[displays]]
+name = "center"
+width = 1560
+height = 700
+
+# What the unit would stream to the instrument cluster.
+[[displays]]
+name = "cluster"
+width = 1280
+height = 480
+
+[graphics]
+driver_names = ["libEGL_adreno.so", "libGLESv2_adreno.so"]
+
+[runtime]
+arch = "aarch64"
+glibc = "2.23"
+cpus = 4
