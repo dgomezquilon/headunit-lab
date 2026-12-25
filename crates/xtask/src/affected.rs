@@ -15,7 +15,15 @@ const EXTRA_INPUTS: &[(&str, &str)] =
 const GLOBAL: &[&str] = &["Cargo.toml", ".cargo/", ".github/workflows/"];
 
 /// The container test exercises these end to end.
-const BENCH_CRATES: &[&str] = &["hul-gl-shim", "hul-gl-host", "hul-display-client", "hul-display-hub"];
+const BENCH_CRATES: &[&str] = &[
+    "hul-gl-shim",
+    "hul-gl-host",
+    "hul-display-client",
+    "hul-display-hub",
+    "hul-ipc",
+    "hul-ipc-shim",
+    "hul-cli",
+];
 const BENCH_FILES: &[&str] = &["docker/", "tests/", ".dockerignore"];
 
 pub struct Workspace {

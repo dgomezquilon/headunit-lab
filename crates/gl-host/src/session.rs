@@ -74,7 +74,8 @@ impl Session {
                 reply.put(bound.is_some() as u8)
             }
             ext::SWAP => {
-                if let Some(s) = self.surface.filter(|s| s.window) {
+                // Off-screen ones too: some units draw without a window, and only the screen is ever swapped.
+                if let Some(s) = self.surface {
                     let pixels = manual::capture(&self.egl.gl, &s)?;
                     self.hub.publish(Frame { width: s.width as u32, height: s.height as u32, pixels });
                 }

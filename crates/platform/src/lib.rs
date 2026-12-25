@@ -18,6 +18,7 @@ pub struct Profile {
     pub train: TrainMatch,
     pub displays: Vec<Display>,
     pub graphics: Graphics,
+    pub package: Package,
     pub runtime: Runtime,
 }
 
@@ -59,6 +60,14 @@ pub struct Graphics {
     pub driver_names: Vec<String>,
 }
 
+/// Where things are in the unit's update package.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Package {
+    /// Words that the path of the interface's archive contains, in any case.
+    pub interface_words: Vec<String>,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Runtime {
@@ -67,6 +76,10 @@ pub struct Runtime {
     pub glibc: String,
     /// CPUs the software expects to see.
     pub cpus: u32,
+    /// File name of the script that starts the interface.
+    pub launcher: String,
+    /// Directories the software writes to. They are kept in memory.
+    pub writable: Vec<String>,
 }
 
 /// A firmware release name, split into the parts the lab cares about.
@@ -112,6 +125,21 @@ fn is_release(word: &str) -> bool {
 }
 
 impl Profile {
+    /// Settings for `docker/bench.sh`, as shell assignments.
+    pub fn to_env(&self) -> String {
+        let screen = &self.displays[0];
+        [
+            ("HUL_PROFILE", self.id.clone()),
+            ("HUL_SIZE", format!("{}x{}", screen.width, screen.height)),
+            ("HUL_CPUS", self.runtime.cpus.to_string()),
+            ("HUL_LAUNCHER", self.runtime.launcher.clone()),
+            ("HUL_DRIVERS", self.graphics.driver_names.join(" ")),
+            ("HUL_WRITABLE", self.runtime.writable.join(" ")),
+        ]
+        .map(|(name, value)| format!("{name}='{value}'\n"))
+        .concat()
+    }
+
     pub fn matches(&self, train: &Train) -> bool {
         let [first, last] = self.train.versions;
         train.prefix == self.train.prefix
@@ -153,6 +181,8 @@ mod tests {
             assert!(profiles[i + 1..].iter().all(|q| q.id != p.id), "duplicate id {}", p.id);
             assert!(!p.displays.is_empty() && !p.graphics.driver_names.is_empty(), "{}", p.id);
             assert!(p.train.versions[0] <= p.train.versions[1], "{}", p.id);
+            // Two quotes per line: no value may end its own quoting.
+            assert!(p.to_env().lines().all(|l| l.matches('\'').count() == 2), "{}", p.id);
         }
     }
 

@@ -7,9 +7,8 @@
    up for the test: never commit vendor files, not even small ones.
 4. If the unit loads its GPU driver under other names, list them in `graphics.driver_names`. The
    shim itself does not change as long as the unit uses EGL and OpenGL ES.
-
-`docker/bench.sh` still has the MOI3 driver names and C library version written in it. Reading them
-from the profile is the first thing to do when a second platform arrives.
+5. `hul unpack` writes the profile's settings to `unit.env`, which `docker/bench.sh` reads. The C
+   library version is still fixed in `docker/guest.Dockerfile`.
 
 Units based on QNX rather than Linux need another kind of guest; the graphics and display crates
 should still apply.

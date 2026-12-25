@@ -3,7 +3,9 @@
 mod checksum;
 mod manifest;
 mod ota;
+mod package;
 
 pub use checksum::{Mismatch, sha256, verify};
 pub use manifest::Manifest;
 pub use ota::{BLOCK, TransferList};
+pub use package::{Entry, Package};

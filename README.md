@@ -12,9 +12,9 @@ software has been started yet.
 | Step | State |
 |---|---|
 | Replace the unit's GPU driver, draw on the host, show it in a window, send touches back | works, tested in CI |
-| Identify, check and unpack firmware packages | written from public notes, tested with synthetic data only |
-| Start the unit's real interface | not started |
-| Stand-ins for the unit's internal services and for the car | not started |
+| Check a firmware package, unpack it and start its interface in a container | works with a made-up package, tested in CI; no real one tried |
+| Record what the unit's programs say to each other | works, tested in CI |
+| Answer them: stand-ins for the internal services and the car | not started |
 | Instrument cluster video | not started |
 
 ## What this is not
@@ -55,6 +55,7 @@ CI works the same way: a pull request tests the crates it touches and the crates
 them, each in its own job. See [docs/testing.md](docs/testing.md).
 
 - [docs/architecture.md](docs/architecture.md): the parts and why they are separate
+- [docs/running-firmware.md](docs/running-firmware.md): using a package you have
 - [docs/adding-a-head-unit.md](docs/adding-a-head-unit.md): supporting other firmware
 
 ## Credits

@@ -2,15 +2,20 @@
  * tiles and reacts to touches. It is C on purpose, to test the ABI that real software uses.
  *
  *   dashboard          draw, then redraw on every tap until killed
+ *   dashboard --unit   the same without a window, after a word on the IPC device
  *   dashboard --check  draw once, compare what OpenGL says was drawn, and exit
  */
+#define _GNU_SOURCE
 #include <EGL/egl.h>
 #include <GLES3/gl3.h>
+#include <errno.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
@@ -179,16 +184,32 @@ static int32_t next_tap(int input) { /* returns x, or -1 when the lab is gone */
     return -1;
 }
 
+/* What a unit's program expects from its system, besides drawing. */
+static void check_unit(void) {
+    int device = open("/dev/csr", O_RDWR | O_CLOEXEC);
+    CHECK(device >= 0, "no IPC device");
+    CHECK(write(device, "\x01\x02\x03", 3) == 3, "IPC write");
+    CHECK(ioctl(device, 0x1234, 0) < 0 && errno == ENOTTY, "an unknown ioctl must fail");
+    CHECK(sysconf(_SC_NPROCESSORS_ONLN) == 4, "%ld CPUs", sysconf(_SC_NPROCESSORS_ONLN));
+    CHECK(open("/etc/hul-test", O_WRONLY | O_CREAT, 0600) < 0 && errno == EROFS, "the system is writable");
+    int data = open("/data/hul-test", O_WRONLY | O_CREAT, 0600);
+    CHECK(data >= 0 && !close(data), "/data is not writable");
+}
+
 int main(int argc, char **argv) {
     static const EGLint want[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL_RED_SIZE, 8, EGL_DEPTH_SIZE, 16, EGL_NONE};
     static const EGLint version[] = {EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE};
     EGLConfig config;
     EGLint n = 0;
+    int unit = argc > 1 && !strcmp(argv[1], "--unit");
+    if (unit) check_unit();
     display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
     CHECK(eglInitialize(display, NULL, NULL), "eglInitialize");
     CHECK(eglChooseConfig(display, want, &config, 1, &n) && n == 1, "eglChooseConfig");
     context = eglCreateContext(display, config, EGL_NO_CONTEXT, version);
-    surface = eglCreateWindowSurface(display, config, (EGLNativeWindowType)0, NULL);
+    static const EGLint size[] = {EGL_WIDTH, 1560, EGL_HEIGHT, 700, EGL_NONE};
+    surface = unit ? eglCreatePbufferSurface(display, config, size)
+                   : eglCreateWindowSurface(display, config, (EGLNativeWindowType)0, NULL);
     CHECK(eglMakeCurrent(display, surface, surface, context), "eglMakeCurrent");
     CHECK(eglQuerySurface(display, surface, EGL_WIDTH, &width), "width");
     CHECK(eglQuerySurface(display, surface, EGL_HEIGHT, &height), "height");

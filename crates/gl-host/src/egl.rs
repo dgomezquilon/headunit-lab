@@ -35,8 +35,6 @@ pub struct Surface {
     ptr: Ptr,
     pub width: i32,
     pub height: i32,
-    /// Frames of window surfaces are published; the others are scratch space.
-    pub window: bool,
 }
 
 // SAFETY: EGL objects are plain handles; EGL itself is thread-safe.
@@ -175,7 +173,7 @@ impl Egl {
                 [0x3057, width, 0x3056, height, NONE].as_ptr(),
             )
         };
-        let (id, surface) = (self.id(), Surface { ptr, width, height, window });
+        let (id, surface) = (self.id(), Surface { ptr, width, height });
         (!ptr.is_null()).then(|| self.surfaces.lock().unwrap().insert(id, surface))?;
         Some((id, surface))
     }

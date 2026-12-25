@@ -1,5 +1,7 @@
 //! `hul`: inspects firmware files and tells which head unit profile they belong to.
 
+mod unpack;
+
 use std::error::Error;
 use std::fs::{self, File};
 use std::io::BufReader;
@@ -15,7 +17,9 @@ hul profiles                      list the head units the lab knows
 hul identify NAME                 find the profile for a train or package file name
 hul manifest main.mnf             show the release described by a package manifest
 hul sha256 FILE [EXPECTED]        hash a file, or check it against a published hash
-hul rebuild LIST DATA IMAGE       turn system.transfer.list + system.new.dat into an ext4 image";
+hul rebuild LIST DATA IMAGE       turn system.transfer.list + system.new.dat into an ext4 image
+hul unpack PACKAGE DIR [--sha256 HASH] [--system ENTRY] [--interface ENTRY]
+                                  prepare a package (.zip or folder) for docker/bench.sh import";
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -51,7 +55,11 @@ fn rebuild(list: PathBuf, data: PathBuf, image: PathBuf) -> Result<()> {
 }
 
 fn run() -> Result<()> {
-    let mut words: Vec<std::ffi::OsString> = Vec::new();
+    let mut words: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    if words.first().is_some_and(|w| w == "unpack") {
+        return unpack::run(words.split_off(1));
+    }
+    words.clear();
     let mut args = lexopt::Parser::from_env();
     while let Some(arg) = args.next()? {
         match arg {

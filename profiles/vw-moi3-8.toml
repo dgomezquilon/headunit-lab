@@ -22,7 +22,12 @@ height = 480
 [graphics]
 driver_names = ["libEGL_adreno.so", "libGLESv2_adreno.so"]
 
+[package]
+interface_words = ["HMI", "Small", "EU"]
+
 [runtime]
 arch = "aarch64"
 glibc = "2.23"
 cpus = 4
+launcher = "runHMI.sh"
+writable = ["/data", "/persist", "/tmp", "/run", "/var/lib/nav"]

@@ -1,0 +1,20 @@
+[package]
+name = "hul-ipc-shim"
+description = "Gives the programs of a head unit a socket instead of its IPC devices"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "hul_ipc_shim"
+crate-type = ["cdylib"]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
+hul-ipc.workspace = true

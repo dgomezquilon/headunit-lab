@@ -13,14 +13,14 @@ them, so they cannot disagree.
 | Change | Runs |
 |---|---|
 | `crates/viewer/` | the viewer, on macOS |
-| `profiles/*.toml` | `hul-platform`, `hul-cli` |
+| `profiles/*.toml` | `hul-platform`, `hul-cli`, the container check |
 | `crates/display-proto/` | the display crates, the GL host, the viewer, the container check |
 | `docs/` | formatting check only |
 
 ## In CI
 
 `plan` computes the list, `test` starts one job per crate with its own build cache, and `bench` runs
-the container check only when the graphics or display path is affected. `ci` is the single check to
+the container check only when something it uses is affected. `ci` is the single check to
 require on a branch.
 
 ## The container check
@@ -29,3 +29,7 @@ require on a branch.
 the vendor's driver names inside a glibc 2.23 system, like the unit's own software. It compares
 pixels, error codes and context sharing, then taps the screen through the display socket and checks
 that the picture changes.
+
+Then it builds a package with the layout of a real one, made of Ubuntu and that same program, and takes
+it through `hul unpack`, `import` and `boot` (`tests/fake-package.sh`). This covers the lab's own steps;
+it says nothing about whether real firmware starts.

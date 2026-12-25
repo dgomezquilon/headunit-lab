@@ -33,3 +33,17 @@ down:
 # Regenerate the OpenGL forwarding code after editing spec/ or gl-codegen.
 codegen:
     cargo run --quiet -p hul-gl-codegen
+
+# Prepare a firmware package you have (.zip or folder) and start its interface. SHA256 may be "".
+unit PACKAGE SHA256 DIR="firmware/unit":
+    #!/bin/sh
+    set -eu
+    set -- "{{PACKAGE}}" "{{DIR}}"
+    [ -z "{{SHA256}}" ] || set -- "$@" --sha256 "{{SHA256}}"
+    cargo run --quiet --release -p hul-cli -- unpack "$@"
+    docker/bench.sh import "{{DIR}}"
+    docker/bench.sh boot "{{DIR}}"
+
+# Start a unit that is already imported.
+boot DIR="firmware/unit":
+    docker/bench.sh boot "{{DIR}}"

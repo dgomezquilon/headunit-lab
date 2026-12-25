@@ -30,7 +30,9 @@ The viewer connects through `docker exec` and `hul-relay`, which joins a socket 
 | `hul-display-client` | viewer side without a window, `hul-snap` | display-proto |
 | `hul-viewer` | the window | display-client, display-proto |
 | `hul-platform` | head unit profiles | |
-| `hul-firmware` | manifests, hashes, partition images | |
+| `hul-firmware` | packages, manifests, hashes, partition images | |
+| `hul-ipc` | names and sockets of the IPC devices, `hul-ipc-log` | |
+| `hul-ipc-shim` | gives the unit a socket instead of its IPC devices (`cdylib`) | ipc |
 | `hul-cli` | the `hul` command | platform, firmware |
 | `hul-xtask` | finds the crates affected by a change | |
 
@@ -50,10 +52,16 @@ rebuilds small and lets another head unit reuse them.
 - **Calls without a result are not answered.** Only calls that return something wait for the host.
 - **Built against glibc 2.23.** The shim is loaded by the unit's own programs, so it is built in a
   container of the same age. Everything else runs on a current system.
+- **The unit is a container image.** Its own system partition becomes the root file system, so
+  nothing needs to be mounted and no extra privileges are needed.
+- **IPC devices become sockets.** Sockets that keep message boundaries work with the `read`, `write`
+  and `poll` that programs already use; only opening them has to be intercepted.
 - **A slow viewer skips frames.** Drawing never waits for a window.
 
 ## Known gaps
 
+- Nothing answers on the IPC devices; see [running-firmware.md](running-firmware.md).
+- There is no Wayland compositor. Only software that draws off-screen can be shown.
 - 45 OpenGL ES 3.x functions are not forwarded; calling one prints its name once
   (`unsupported` in `spec/gles32.spec`).
 - Contexts are always OpenGL ES 3, also when the program asks for 2.

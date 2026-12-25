@@ -1,0 +1,15 @@
+[package]
+name = "hul-ipc"
+description = "Records what the programs of a head unit say to its IPC devices"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
