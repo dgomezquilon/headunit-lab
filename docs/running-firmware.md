@@ -3,8 +3,8 @@
 The lab has only run a made-up unit so far. This page describes what is ready for a real one; expect
 the first attempts to stop early.
 
-You need a package that you are allowed to use, about 10 GB free besides the package, as much again inside Docker, and Docker
-running on an ARM64 machine.
+You need a package that you are allowed to use, an ARM64 machine with Docker, and about 10 GB free
+besides the package, plus as much again inside Docker's own disk.
 
 ```sh
 just unit "/path/to/package.zip" SHA256
@@ -25,8 +25,7 @@ That runs three steps, which can be repeated on their own:
 ## What the unit can do
 
 It runs as a container with no network, a read-only system, no capabilities except reading its own
-files, and memory instead of storage for the directories it writes to. It cannot reach your files,
-other than its own log folder's CPU list.
+files, and memory instead of storage for the directories it writes to. It cannot reach your files.
 
 ## What is missing
 
